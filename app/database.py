@@ -9,7 +9,7 @@ engine = create_engine(settings.database_url, echo=True)
 
 
 def create_db_and_tables() -> None:
-    from app.models import User
+    from app.models import PantryItem, Recipe, RecipeIngredient, User
 
     SQLModel.metadata.create_all(engine)
 

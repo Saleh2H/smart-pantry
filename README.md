@@ -13,9 +13,9 @@ A clean, resume-quality FastAPI backend where users will eventually manage pantr
 
 ## Current Phase
 
-Phase 4: Recipe models and recipe API.
+Phase 5: Seed recipes.
 
-This phase includes the initial FastAPI app, SQLite database configuration, SQLModel engine/session setup, a basic health check endpoint, user registration, user login, JWT-protected current-user access, authenticated pantry item management, and recipe management with recipe ingredients.
+This phase includes the initial FastAPI app, SQLite database configuration, SQLModel engine/session setup, a basic health check endpoint, user registration, user login, JWT-protected current-user access, authenticated pantry item management, recipe management with recipe ingredients, and default seed recipes.
 
 ## Run Locally
 
@@ -194,6 +194,23 @@ Authorization: Bearer your.jwt.token
 ```
 
 Logged-in users can see seed recipes and their own recipes. Seed recipes have no `user_id`. User-created recipes are linked to the creator's `user_id`.
+
+## Seed Recipes
+
+The app loads default recipes during startup after database tables are created. These recipes are available to every logged-in user because their `user_id` is `null`.
+
+Current seed recipes:
+
+- Tomato Pasta
+- Egg Fried Rice
+- Chicken Salad
+- Vegetable Soup
+- Pancakes
+- Tuna Sandwich
+- Garlic Rice
+- Omelette
+
+The seed function checks whether each default recipe already exists with `user_id = null` before inserting it, so restarting the app does not create duplicates.
 
 ### Create Recipe
 
