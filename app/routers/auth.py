@@ -1,4 +1,5 @@
 from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi.security import OAuth2PasswordRequestForm
 from sqlmodel import Session, select
 
 from app.database import get_session
@@ -13,6 +14,19 @@ from app.services.auth_service import (
 
 
 router = APIRouter(prefix="/auth", tags=["auth"])
+
+
+def authenticate_user(email: str, password: str, session: Session) -> User:
+    user = session.exec(select(User).where(User.email == email)).first()
+
+    if user is None or not verify_password(password, user.hashed_password):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid email or password",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+
+    return user
 
 
 @router.post("/register", response_model=UserRead, status_code=status.HTTP_201_CREATED)
@@ -56,15 +70,17 @@ def login_user(
     login_data: LoginRequest,
     session: Session = Depends(get_session),
 ) -> Token:
-    user = session.exec(select(User).where(User.email == login_data.email)).first()
+    user = authenticate_user(login_data.email, login_data.password, session)
+    access_token = create_access_token(subject=user.email)
+    return Token(access_token=access_token)
 
-    if user is None or not verify_password(login_data.password, user.hashed_password):
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Invalid email or password",
-            headers={"WWW-Authenticate": "Bearer"},
-        )
 
+@router.post("/token", response_model=Token)
+def login_for_swagger(
+    form_data: OAuth2PasswordRequestForm = Depends(),
+    session: Session = Depends(get_session),
+) -> Token:
+    user = authenticate_user(form_data.username, form_data.password, session)
     access_token = create_access_token(subject=user.email)
     return Token(access_token=access_token)
 
