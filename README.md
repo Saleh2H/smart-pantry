@@ -9,13 +9,13 @@ A clean, resume-quality FastAPI backend where users will eventually manage pantr
 - SQLModel
 - SQLite
 - Pytest
-- Jinja2 templates, planned for a simple Persian/Farsi RTL frontend
+- React + Vite, planned for a simple Persian/Farsi RTL frontend
 
 ## Current Phase
 
-Phase 5: Seed recipes.
+Phase 6: Recipe matching logic.
 
-This phase includes the initial FastAPI app, SQLite database configuration, SQLModel engine/session setup, a basic health check endpoint, user registration, user login, JWT-protected current-user access, authenticated pantry item management, recipe management with recipe ingredients, and default seed recipes.
+This phase includes the initial FastAPI app, SQLite database configuration, SQLModel engine/session setup, a basic health check endpoint, user registration, user login, JWT-protected current-user access, authenticated pantry item management, recipe management with recipe ingredients, default seed recipes, and recipe matching based on pantry items.
 
 ## Run Locally
 
@@ -253,6 +253,53 @@ Filter by title:
 GET /recipes?title=pasta
 ```
 
+### Match Recipes From Pantry
+
+```http
+GET /recipes/match
+```
+
+This compares visible recipes against the current user's pantry items and returns recipes the user can cook or almost cook.
+
+Optional filters:
+
+```http
+GET /recipes/match?only_cookable=true
+GET /recipes/match?min_match=70
+GET /recipes/match?only_cookable=true&min_match=70
+```
+
+Example response:
+
+```json
+[
+  {
+    "recipe_id": 1,
+    "title": "Omelette",
+    "match_percentage": 50,
+    "can_cook": false,
+    "available_ingredients": [
+      {
+        "name": "egg",
+        "required": 2,
+        "available": 2,
+        "unit": "piece"
+      }
+    ],
+    "missing_ingredients": [
+      {
+        "name": "tomato",
+        "required": 1,
+        "available": 0,
+        "unit": "piece"
+      }
+    ]
+  }
+]
+```
+
+Matching is case-insensitive by ingredient name. Quantities are compared only when units match exactly after simple lowercase normalization.
+
 ### Get One Recipe
 
 ```http
@@ -283,6 +330,6 @@ DELETE /recipes/{recipe_id}
 
 Deleting a recipe also deletes its ingredient rows.
 
-## Frontend Language Plan
+## Frontend Plan
 
-The final frontend will use Persian/Farsi user-facing text with right-to-left layout support using `lang="fa"` and `dir="rtl"` in the base HTML template. API field names remain English, while user-facing frontend messages should be Persian/Farsi where reasonable.
+The frontend will be built with React and Vite. It will use Persian/Farsi user-facing text with right-to-left layout support. API field names and endpoint paths remain English, while user-facing frontend messages will be Persian/Farsi where reasonable.

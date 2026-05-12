@@ -41,3 +41,19 @@ class RecipeUpdate(SQLModel):
     description: str | None = None
     instructions: str | None = None
     prep_time_minutes: int | None = None
+
+
+class IngredientMatch(SQLModel):
+    name: str
+    required: float
+    available: float
+    unit: str
+
+
+class RecipeMatchRead(SQLModel):
+    recipe_id: int
+    title: str
+    match_percentage: int
+    can_cook: bool
+    available_ingredients: list[IngredientMatch] = Field(default_factory=list)
+    missing_ingredients: list[IngredientMatch] = Field(default_factory=list)

@@ -1,9 +1,11 @@
 __pycache__/
 *.py[cod]
 *.db
+*.db-journal
 .env
 .venv/
 venv/
+.tmp_smoke/
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/

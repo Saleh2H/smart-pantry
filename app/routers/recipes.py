@@ -1,10 +1,11 @@
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlmodel import Session, or_, select
 
 from app.database import get_session
-from app.models import Recipe, RecipeIngredient, User
-from app.schemas import RecipeCreate, RecipeRead, RecipeUpdate
+from app.models import PantryItem, Recipe, RecipeIngredient, User
+from app.schemas import RecipeCreate, RecipeMatchRead, RecipeRead, RecipeUpdate
 from app.services.auth_service import get_current_user
+from app.services.recipe_matcher import match_recipes
 
 
 router = APIRouter(prefix="/recipes", tags=["recipes"])
@@ -117,6 +118,41 @@ def list_recipes(
 
     recipes = session.exec(statement).all()
     return [recipe_to_read(recipe, session) for recipe in recipes]
+
+
+@router.get("/match", response_model=list[RecipeMatchRead])
+def match_available_recipes(
+    only_cookable: bool = False,
+    min_match: int = Query(default=0, ge=0, le=100),
+    current_user: User = Depends(get_current_user),
+    session: Session = Depends(get_session),
+) -> list[RecipeMatchRead]:
+    recipes = session.exec(
+        select(Recipe).where(
+            or_(Recipe.user_id == None, Recipe.user_id == current_user.id)
+        )
+    ).all()
+    pantry_items = session.exec(
+        select(PantryItem).where(PantryItem.user_id == current_user.id)
+    ).all()
+    ingredients = session.exec(select(RecipeIngredient)).all()
+
+    visible_recipe_ids = {recipe.id for recipe in recipes}
+    ingredients_by_recipe_id: dict[int, list[RecipeIngredient]] = {}
+
+    for ingredient in ingredients:
+        if ingredient.recipe_id not in visible_recipe_ids:
+            continue
+
+        ingredients_by_recipe_id.setdefault(ingredient.recipe_id, []).append(ingredient)
+
+    return match_recipes(
+        recipes=list(recipes),
+        ingredients_by_recipe_id=ingredients_by_recipe_id,
+        pantry_items=list(pantry_items),
+        only_cookable=only_cookable,
+        min_match=min_match,
+    )
 
 
 @router.get("/{recipe_id}", response_model=RecipeRead)
