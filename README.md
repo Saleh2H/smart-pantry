@@ -13,9 +13,9 @@ A clean, resume-quality FastAPI backend where users will eventually manage pantr
 
 ## Current Phase
 
-Phase 3: Pantry items API.
+Phase 4: Recipe models and recipe API.
 
-This phase includes the initial FastAPI app, SQLite database configuration, SQLModel engine/session setup, a basic health check endpoint, user registration, user login, JWT-protected current-user access, and authenticated pantry item management.
+This phase includes the initial FastAPI app, SQLite database configuration, SQLModel engine/session setup, a basic health check endpoint, user registration, user login, JWT-protected current-user access, authenticated pantry item management, and recipe management with recipe ingredients.
 
 ## Run Locally
 
@@ -184,6 +184,87 @@ GET /pantry/expiring-soon?days=7
 ```
 
 This returns the current user's pantry items with an expiry date between today and today plus the requested number of days.
+
+## Recipe Endpoints
+
+All recipe endpoints require a JWT token:
+
+```http
+Authorization: Bearer your.jwt.token
+```
+
+Logged-in users can see seed recipes and their own recipes. Seed recipes have no `user_id`. User-created recipes are linked to the creator's `user_id`.
+
+### Create Recipe
+
+```http
+POST /recipes
+```
+
+Example request:
+
+```json
+{
+  "title": "Tomato Pasta",
+  "description": "Simple pasta with tomato sauce.",
+  "instructions": "Boil pasta. Cook tomato sauce. Mix and serve.",
+  "prep_time_minutes": 25,
+  "ingredients": [
+    {
+      "name": "pasta",
+      "quantity_required": 200,
+      "unit": "g"
+    },
+    {
+      "name": "tomato",
+      "quantity_required": 2,
+      "unit": "piece"
+    }
+  ]
+}
+```
+
+### List Recipes
+
+```http
+GET /recipes
+```
+
+Filter by title:
+
+```http
+GET /recipes?title=pasta
+```
+
+### Get One Recipe
+
+```http
+GET /recipes/{recipe_id}
+```
+
+### Update Recipe
+
+```http
+PATCH /recipes/{recipe_id}
+```
+
+Example request:
+
+```json
+{
+  "prep_time_minutes": 30
+}
+```
+
+Users can only update their own recipes, not seed recipes or another user's recipes.
+
+### Delete Recipe
+
+```http
+DELETE /recipes/{recipe_id}
+```
+
+Deleting a recipe also deletes its ingredient rows.
 
 ## Frontend Language Plan
 

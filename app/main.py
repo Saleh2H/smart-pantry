@@ -5,7 +5,7 @@ from fastapi import FastAPI
 
 from app.config import settings
 from app.database import create_db_and_tables
-from app.routers import auth, pantry
+from app.routers import auth, pantry, recipes
 
 
 @asynccontextmanager
@@ -17,6 +17,7 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
 app = FastAPI(title=settings.project_name, lifespan=lifespan)
 app.include_router(auth.router)
 app.include_router(pantry.router)
+app.include_router(recipes.router)
 
 
 @app.get("/health")
