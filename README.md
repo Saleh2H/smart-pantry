@@ -13,9 +13,9 @@ A clean, resume-quality FastAPI backend where users will eventually manage pantr
 
 ## Current Phase
 
-Phase 6: Recipe matching logic.
+Phase 7: Basic Pytest tests.
 
-This phase includes the initial FastAPI app, SQLite database configuration, SQLModel engine/session setup, a basic health check endpoint, user registration, user login, JWT-protected current-user access, authenticated pantry item management, recipe management with recipe ingredients, default seed recipes, and recipe matching based on pantry items.
+This phase includes the initial FastAPI app, SQLite database configuration, SQLModel engine/session setup, a basic health check endpoint, user registration, user login, JWT-protected current-user access, authenticated pantry item management, recipe management with recipe ingredients, default seed recipes, recipe matching based on pantry items, and beginner-friendly backend tests.
 
 ## Run Locally
 
@@ -52,6 +52,29 @@ Expected response:
   "project": "Smart Pantry API"
 }
 ```
+
+## Run Tests
+
+Install dependencies first:
+
+```bash
+pip install -r requirements.txt
+```
+
+Run the test suite:
+
+```bash
+pytest
+```
+
+The tests use a separate temporary SQLite database created by Pytest, so they do not write to `smart_pantry.db`.
+
+Current test coverage includes:
+
+- Health endpoint
+- User registration, login, current user, and invalid login
+- Pantry item create, list, protected access, update, and delete
+- Recipe matching service behavior
 
 ## Auth Endpoints
 

@@ -6,3 +6,5 @@ bcrypt<4
 python-jose[cryptography]
 email-validator
 python-multipart
+pytest
+httpx
