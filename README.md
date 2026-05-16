@@ -9,13 +9,15 @@ A clean, resume-quality FastAPI backend where users will eventually manage pantr
 - SQLModel
 - SQLite
 - Pytest
-- React + Vite, planned for a simple Persian/Farsi RTL frontend
+- React + Vite
+- Plain CSS
+- Persian/Farsi RTL frontend
 
 ## Current Phase
 
-Phase 7: Basic Pytest tests.
+Phase 9: Connect React frontend to FastAPI backend.
 
-This phase includes the initial FastAPI app, SQLite database configuration, SQLModel engine/session setup, a basic health check endpoint, user registration, user login, JWT-protected current-user access, authenticated pantry item management, recipe management with recipe ingredients, default seed recipes, recipe matching based on pantry items, and beginner-friendly backend tests.
+This phase includes the initial FastAPI app, SQLite database configuration, SQLModel engine/session setup, a basic health check endpoint, user registration, user login, JWT-protected current-user access, authenticated pantry item management, recipe management with recipe ingredients, default seed recipes, recipe matching based on pantry items, beginner-friendly backend tests, and a connected React + Vite frontend.
 
 ## Run Locally
 
@@ -75,6 +77,66 @@ Current test coverage includes:
 - User registration, login, current user, and invalid login
 - Pantry item create, list, protected access, update, and delete
 - Recipe matching service behavior
+
+## Frontend Setup
+
+The frontend lives in the `frontend/` folder and is built with React + Vite. The interface is planned as Persian/Farsi with right-to-left layout support.
+
+Install frontend dependencies:
+
+```bash
+cd frontend
+npm install
+```
+
+Run the frontend development server:
+
+```bash
+npm run dev
+```
+
+By default, Vite serves the frontend at:
+
+```text
+http://localhost:5173
+```
+
+During development, run the backend and frontend in separate terminals:
+
+```bash
+uvicorn app.main:app --reload
+```
+
+```bash
+cd frontend
+npm run dev
+```
+
+The frontend API helper uses this backend URL:
+
+```text
+http://127.0.0.1:8000
+```
+
+### Frontend Features
+
+- Persian/Farsi RTL interface
+- Register and login connected to FastAPI
+- JWT access token stored in `localStorage`
+- Protected dashboard, pantry, recipes, and matches pages
+- Pantry item list, create, edit, delete, and expiring-soon display
+- Recipe list, create, and delete for user-created recipes
+- Recipe matching page with cookable and minimum-match filters
+
+### CORS
+
+The backend allows the React development server origin:
+
+```text
+http://localhost:5173
+```
+
+This lets the browser call the FastAPI backend during local development.
 
 ## Auth Endpoints
 
@@ -355,4 +417,4 @@ Deleting a recipe also deletes its ingredient rows.
 
 ## Frontend Plan
 
-The frontend will be built with React and Vite. It will use Persian/Farsi user-facing text with right-to-left layout support. API field names and endpoint paths remain English, while user-facing frontend messages will be Persian/Farsi where reasonable.
+The frontend is built with React and Vite. It uses Persian/Farsi user-facing text with right-to-left layout support. API field names and endpoint paths remain English, while user-facing frontend messages are Persian/Farsi where reasonable.
