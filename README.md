@@ -1,6 +1,39 @@
 # Smart Pantry & Recipe Backend
 
-A clean, resume-quality FastAPI backend where users will eventually manage pantry items, save recipes, and receive recipe suggestions based on ingredients they already have.
+Smart Pantry is a full-stack pantry and recipe matching application. Users can register, log in, manage pantry inventory, track expiring items, create recipes, browse default recipes, and receive recipe suggestions based on ingredients they already have.
+
+The backend is built with FastAPI and SQLModel. The frontend is built with React + Vite and uses a Persian/Farsi right-to-left interface.
+
+## Why This Project Exists
+
+This project is designed as a resume-quality backend-focused portfolio project with a practical full-stack UI. It demonstrates authentication, user-owned data, relational modeling, CRUD APIs, seed data, testing, and a custom recipe matching feature.
+
+## Features
+
+### Backend
+
+- JWT authentication with register, login, and current-user endpoints
+- User-owned pantry items
+- Pantry item CRUD with quantity, unit, and optional expiry date
+- Expiring-soon pantry endpoint
+- Recipe CRUD with nested recipe ingredients
+- Default seed recipes available to all users
+- Recipe matching based on pantry ingredients
+- Missing ingredient calculation
+- SQLite database with SQLModel
+- Pytest test suite using a separate temporary test database
+
+### Frontend
+
+- React + Vite frontend in `frontend/`
+- Persian/Farsi user-facing text
+- Right-to-left layout
+- Register and login connected to FastAPI
+- JWT stored in `localStorage`
+- Protected dashboard, pantry, recipes, and matches pages
+- Pantry create, list, update, delete, and expiring-soon display
+- Recipe list, create, and delete for user-created recipes
+- Recipe match filtering by cookable status and minimum match percentage
 
 ## Tech Stack
 
@@ -8,45 +41,51 @@ A clean, resume-quality FastAPI backend where users will eventually manage pantr
 - FastAPI
 - SQLModel
 - SQLite
+- JWT authentication
 - Pytest
-- React + Vite
+- React
+- Vite
 - Plain CSS
-- Persian/Farsi RTL frontend
 
-## Current Phase
-
-Phase 9: Connect React frontend to FastAPI backend.
-
-This phase includes the initial FastAPI app, SQLite database configuration, SQLModel engine/session setup, a basic health check endpoint, user registration, user login, JWT-protected current-user access, authenticated pantry item management, recipe management with recipe ingredients, default seed recipes, recipe matching based on pantry items, beginner-friendly backend tests, and a connected React + Vite frontend.
-
-## Run Locally
-
-1. Create and activate a virtual environment:
-
-```bash
-python -m venv .venv
-.venv\Scripts\activate
-```
-
-2. Install dependencies:
-
-```bash
-pip install -r requirements.txt
-```
-
-3. Start the development server:
-
-```bash
-uvicorn app.main:app --reload
-```
-
-4. Open the health check endpoint:
+## Project Structure
 
 ```text
-http://127.0.0.1:8000/health
+smart-pantry/
+├── app/
+│   ├── main.py
+│   ├── database.py
+│   ├── config.py
+│   ├── seed.py
+│   ├── models/
+│   ├── schemas/
+│   ├── routers/
+│   └── services/
+├── tests/
+├── frontend/
+│   ├── src/
+│   ├── package.json
+│   └── vite.config.js
+├── README.md
+├── requirements.txt
+└── .gitignore
 ```
 
-Expected response:
+## Database Models
+
+- `User`: stores account data, including email, username, hashed password, and creation time.
+- `PantryItem`: stores pantry items owned by a user, including name, quantity, unit, optional expiry date, and timestamps.
+- `Recipe`: stores default and user-created recipes. Default seed recipes have `user_id = null`; user-created recipes belong to a specific user.
+- `RecipeIngredient`: stores the ingredients required by each recipe.
+
+## API Overview
+
+### Health
+
+```http
+GET /health
+```
+
+Example response:
 
 ```json
 {
@@ -55,98 +94,16 @@ Expected response:
 }
 ```
 
-## Run Tests
-
-Install dependencies first:
-
-```bash
-pip install -r requirements.txt
-```
-
-Run the test suite:
-
-```bash
-pytest
-```
-
-The tests use a separate temporary SQLite database created by Pytest, so they do not write to `smart_pantry.db`.
-
-Current test coverage includes:
-
-- Health endpoint
-- User registration, login, current user, and invalid login
-- Pantry item create, list, protected access, update, and delete
-- Recipe matching service behavior
-
-## Frontend Setup
-
-The frontend lives in the `frontend/` folder and is built with React + Vite. The interface is planned as Persian/Farsi with right-to-left layout support.
-
-Install frontend dependencies:
-
-```bash
-cd frontend
-npm install
-```
-
-Run the frontend development server:
-
-```bash
-npm run dev
-```
-
-By default, Vite serves the frontend at:
-
-```text
-http://localhost:5173
-```
-
-During development, run the backend and frontend in separate terminals:
-
-```bash
-uvicorn app.main:app --reload
-```
-
-```bash
-cd frontend
-npm run dev
-```
-
-The frontend API helper uses this backend URL:
-
-```text
-http://127.0.0.1:8000
-```
-
-### Frontend Features
-
-- Persian/Farsi RTL interface
-- Register and login connected to FastAPI
-- JWT access token stored in `localStorage`
-- Protected dashboard, pantry, recipes, and matches pages
-- Pantry item list, create, edit, delete, and expiring-soon display
-- Recipe list, create, and delete for user-created recipes
-- Recipe matching page with cookable and minimum-match filters
-
-### CORS
-
-The backend allows the React development server origin:
-
-```text
-http://localhost:5173
-```
-
-This lets the browser call the FastAPI backend during local development.
-
-## Auth Endpoints
-
-### Register
+### Auth
 
 ```http
 POST /auth/register
+POST /auth/login
+POST /auth/token
+GET /auth/me
 ```
 
-Example request:
+Register request:
 
 ```json
 {
@@ -156,15 +113,7 @@ Example request:
 }
 ```
 
-The response returns the user's public fields. It does not return the hashed password.
-
-### Login
-
-```http
-POST /auth/login
-```
-
-Example request:
+Login request:
 
 ```json
 {
@@ -173,7 +122,7 @@ Example request:
 }
 ```
 
-Example response:
+Login response:
 
 ```json
 {
@@ -182,33 +131,25 @@ Example response:
 }
 ```
 
-### Current User
-
-```http
-GET /auth/me
-```
-
-Send the token in the `Authorization` header:
+Protected routes require:
 
 ```http
 Authorization: Bearer your.jwt.token
 ```
 
-## Pantry Endpoints
-
-All pantry endpoints require a JWT token:
-
-```http
-Authorization: Bearer your.jwt.token
-```
-
-### Create Pantry Item
+### Pantry
 
 ```http
 POST /pantry/items
+GET /pantry/items
+GET /pantry/items?name=rice
+GET /pantry/items/{item_id}
+PATCH /pantry/items/{item_id}
+DELETE /pantry/items/{item_id}
+GET /pantry/expiring-soon?days=7
 ```
 
-Example request:
+Create pantry item request:
 
 ```json
 {
@@ -219,91 +160,18 @@ Example request:
 }
 ```
 
-`expiry_date` is optional. Use `null` or leave it out when an item does not have an expiry date.
-
-### List Pantry Items
-
-```http
-GET /pantry/items
-```
-
-Filter by name:
-
-```http
-GET /pantry/items?name=rice
-```
-
-### Get One Pantry Item
-
-```http
-GET /pantry/items/{item_id}
-```
-
-### Update Pantry Item
-
-```http
-PATCH /pantry/items/{item_id}
-```
-
-Example request:
-
-```json
-{
-  "quantity": 2,
-  "unit": "kg"
-}
-```
-
-PATCH supports partial updates, so you only send the fields you want to change.
-
-### Delete Pantry Item
-
-```http
-DELETE /pantry/items/{item_id}
-```
-
-### Expiring Soon
-
-```http
-GET /pantry/expiring-soon?days=7
-```
-
-This returns the current user's pantry items with an expiry date between today and today plus the requested number of days.
-
-## Recipe Endpoints
-
-All recipe endpoints require a JWT token:
-
-```http
-Authorization: Bearer your.jwt.token
-```
-
-Logged-in users can see seed recipes and their own recipes. Seed recipes have no `user_id`. User-created recipes are linked to the creator's `user_id`.
-
-## Seed Recipes
-
-The app loads default recipes during startup after database tables are created. These recipes are available to every logged-in user because their `user_id` is `null`.
-
-Current seed recipes:
-
-- Tomato Pasta
-- Egg Fried Rice
-- Chicken Salad
-- Vegetable Soup
-- Pancakes
-- Tuna Sandwich
-- Garlic Rice
-- Omelette
-
-The seed function checks whether each default recipe already exists with `user_id = null` before inserting it, so restarting the app does not create duplicates.
-
-### Create Recipe
+### Recipes
 
 ```http
 POST /recipes
+GET /recipes
+GET /recipes?title=pasta
+GET /recipes/{recipe_id}
+PATCH /recipes/{recipe_id}
+DELETE /recipes/{recipe_id}
 ```
 
-Example request:
+Create recipe request:
 
 ```json
 {
@@ -326,29 +194,10 @@ Example request:
 }
 ```
 
-### List Recipes
-
-```http
-GET /recipes
-```
-
-Filter by title:
-
-```http
-GET /recipes?title=pasta
-```
-
-### Match Recipes From Pantry
+### Recipe Matching
 
 ```http
 GET /recipes/match
-```
-
-This compares visible recipes against the current user's pantry items and returns recipes the user can cook or almost cook.
-
-Optional filters:
-
-```http
 GET /recipes/match?only_cookable=true
 GET /recipes/match?min_match=70
 GET /recipes/match?only_cookable=true&min_match=70
@@ -383,38 +232,151 @@ Example response:
 ]
 ```
 
-Matching is case-insensitive by ingredient name. Quantities are compared only when units match exactly after simple lowercase normalization.
+## Recipe Matching Logic
 
-### Get One Recipe
+The matcher compares each visible recipe against the current user's pantry.
 
-```http
-GET /recipes/{recipe_id}
+For each required ingredient:
+
+- Ingredient names are compared case-insensitively.
+- Units must match exactly after lowercase normalization.
+- If the pantry quantity is enough, the ingredient is marked available.
+- If the ingredient is missing or quantity is too low, it is added to `missing_ingredients`.
+
+The app then calculates `match_percentage` and sets `can_cook` to `true` only when all required ingredients are available.
+
+Current limitation: the matcher does not yet handle synonyms, plural forms, fuzzy matching, or unit conversion.
+
+## Seed Recipes
+
+The app loads default recipes during startup after database tables are created. These recipes have `user_id = null`, so every logged-in user can see them.
+
+Current seed recipes:
+
+- Tomato Pasta
+- Egg Fried Rice
+- Chicken Salad
+- Vegetable Soup
+- Pancakes
+- Tuna Sandwich
+- Garlic Rice
+- Omelette
+
+The seed function checks for each default recipe by title and `user_id = null`, so restarting the app does not duplicate seed data.
+
+## Persian/Farsi RTL UI
+
+The frontend uses Persian/Farsi for user-facing labels, navigation, buttons, and messages. The HTML document uses:
+
+```html
+<html lang="fa" dir="rtl">
 ```
 
-### Update Recipe
+Code identifiers, API paths, database fields, and function names remain in English.
 
-```http
-PATCH /recipes/{recipe_id}
+## Run Backend
+
+Create and activate a virtual environment:
+
+```bash
+python -m venv .venv
+.venv\Scripts\activate
 ```
 
-Example request:
+Install backend dependencies:
 
-```json
-{
-  "prep_time_minutes": 30
-}
+```bash
+pip install -r requirements.txt
 ```
 
-Users can only update their own recipes, not seed recipes or another user's recipes.
+Start FastAPI:
 
-### Delete Recipe
-
-```http
-DELETE /recipes/{recipe_id}
+```bash
+uvicorn app.main:app --reload
 ```
 
-Deleting a recipe also deletes its ingredient rows.
+Backend URL:
 
-## Frontend Plan
+```text
+http://127.0.0.1:8000
+```
 
-The frontend is built with React and Vite. It uses Persian/Farsi user-facing text with right-to-left layout support. API field names and endpoint paths remain English, while user-facing frontend messages are Persian/Farsi where reasonable.
+Swagger docs:
+
+```text
+http://127.0.0.1:8000/docs
+```
+
+## Run Frontend
+
+In a second terminal:
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Frontend URL:
+
+```text
+http://localhost:5173
+```
+
+The frontend API helper calls:
+
+```text
+http://127.0.0.1:8000
+```
+
+The backend includes CORS configuration for:
+
+```text
+http://localhost:5173
+```
+
+## Run Tests
+
+```bash
+pytest
+```
+
+The tests use a separate temporary SQLite database, so they do not modify `smart_pantry.db`.
+
+Current test coverage:
+
+- Health endpoint
+- Registration, login, current user, and invalid login
+- Pantry create, list, protected access, update, and delete
+- Recipe matching service behavior
+
+## Screenshots
+
+Screenshots can be added here after the final UI polish.
+
+Suggested screenshots:
+
+- Persian RTL dashboard
+- Pantry management page
+- Recipe list page
+- Recipe matching results page
+
+## Future Improvements
+
+- Barcode scanning or importing pantry items
+- Smarter ingredient matching
+- Unit conversion, such as grams to kilograms
+- AI recipe suggestions
+- Email reminders for expiring items
+- Docker support
+- PostgreSQL support
+- Deployment
+
+## Resume Bullets
+
+- Built a full-stack Smart Pantry and Recipe Matching application using FastAPI, SQLModel, SQLite, JWT authentication, and React, enabling users to manage pantry inventory, track expiring items, create recipes, and receive recipe suggestions based on available ingredients with missing-ingredient analysis.
+- Designed a Persian/Farsi right-to-left React interface connected to a FastAPI REST API, implementing JWT-based authentication, protected routes, pantry management, recipe browsing, and recipe match filtering.
+
+## Why This Is Resume-Worthy
+
+This project shows more than simple CRUD. It includes user authentication, user-owned resources, relational data modeling, protected frontend routes, a custom matching algorithm, seed data, tests, and a localized RTL frontend. Those pieces make it easy to discuss architecture, API design, data ownership, testing, and product thinking in an interview.
